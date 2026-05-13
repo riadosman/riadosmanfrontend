@@ -15,10 +15,15 @@ import {
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import Link from "next/link";
+import { createSupabaseServerClient } from "../../src/lib/supabase/server";
 
 export default async function About() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/languages`);
-  const data = await res.json();
+  const supabase = await createSupabaseServerClient();
+  const { data: languages } = await supabase
+    .from("languages")
+    .select("id, name, proficiency")
+    .order("created_at", { ascending: true });
+  const data = languages ?? [];
 
   // Mock data for schools - replace with your actual data
   const schools = [

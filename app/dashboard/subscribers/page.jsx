@@ -1,86 +1,79 @@
-// dashboard/subscribers/page.jsx
-export default async function SubsNews() {
-  return <p>Comming Soooooon....</p>;
-  // console.log(process.env.NEXT_PUBLIC_API_URL);
+import { redirect } from "next/navigation";
+import { createSupabaseServerClient, createSupabaseAdminClient } from "../../../src/lib/supabase/server";
 
-  // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/subscribers`);
-  // const data = await res.json();
-  // console.log(data);
+export const dynamic = "force-dynamic";
 
-  // if (!data || data.length === 0)
-  //   return (
-  //     <p className="text-light-gray text-center text-sm">No data available</p>
-  //   );
+export default async function SubscribersPage() {
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/dashboard");
 
-  // return (
-  //   <table className="mx-auto border-collapse text-secondary-primary-color bg-main-primary-color text-xs font-sans">
-  //     <thead className="bg-main-color text-main-primary-color">
-  //       <tr>
-  //         {[
-  //           "Email",
-  //           "IP",
-  //           "Hostname",
-  //           "City",
-  //           "Region",
-  //           "Country",
-  //           "Location",
-  //           "Organization",
-  //           "Postal",
-  //           "Timezone",
-  //           "Created At",
-  //           "Updated At",
-  //         ].map((heading) => (
-  //           <th
-  //             key={heading}
-  //             className="py-1 px-2 text-left font-semibold border-b border-main-secondary-color"
-  //           >
-  //             {heading}
-  //           </th>
-  //         ))}
-  //       </tr>
-  //     </thead>
-  //     <tbody>
-  //       {data.map(
-  //         ({
-  //           _id,
-  //           email,
-  //           ip,
-  //           hostname,
-  //           city,
-  //           region,
-  //           country,
-  //           loc,
-  //           org,
-  //           postal,
-  //           timezone,
-  //           createdAt,
-  //           updatedAt,
-  //         }) => (
-  //           <tr
-  //             key={_id}
-  //             className="border-b border-main-secondary-color hover:bg-main-secondary-color transition-colors"
-  //           >
-  //             <td className="py-1 px-2 text-main-color">{email}</td>
-  //             <td className="py-1 px-2 text-main-color">{ip}</td>
-  //             <td className="py-1 px-2 text-main-color">{hostname}</td>
-  //             <td className="py-1 px-2 text-main-color">{city}</td>
-  //             <td className="py-1 px-2 text-main-color">{region}</td>
-  //             <td className="py-1 px-2 text-main-color">{country}</td>
-  //             <td className="py-1 px-2 text-main-color">{loc}</td>
-  //             <td className="py-1 px-2 text-main-color">{org}</td>
-  //             <td className="py-1 px-2 text-main-color">{postal}</td>
-  //             <td className="py-1 px-2 text-main-color">{timezone}</td>
+  const admin = createSupabaseAdminClient();
+  const { data } = await admin
+    .from("subscribers")
+    .select(
+      "id, email, ip, hostname, city, region, country, loc, org, postal, timezone, created_at, updated_at"
+    )
+    .order("created_at", { ascending: false });
 
-  //             <td className="py-1 px-2 text-main-color">
-  //               {new Date(createdAt).toLocaleString()}
-  //             </td>
-  //             <td className="py-1 px-2 text-main-color">
-  //               {new Date(updatedAt).toLocaleString()}
-  //             </td>
-  //           </tr>
-  //         )
-  //       )}
-  //     </tbody>
-  //   </table>
-  // );
+  const rows = data ?? [];
+
+  if (rows.length === 0) {
+    return <p className="text-light-gray text-center text-sm">No data available</p>;
+  }
+
+  return (
+    <table className="mx-auto border-collapse text-secondary-primary-color bg-main-primary-color text-xs font-sans">
+      <thead className="bg-main-color text-main-primary-color">
+        <tr>
+          {[
+            "Email",
+            "IP",
+            "Hostname",
+            "City",
+            "Region",
+            "Country",
+            "Location",
+            "Organization",
+            "Postal",
+            "Timezone",
+            "Created At",
+            "Updated At",
+          ].map((heading) => (
+            <th
+              key={heading}
+              className="py-1 px-2 text-left font-semibold border-b border-main-secondary-color"
+            >
+              {heading}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((s) => (
+          <tr
+            key={s.id}
+            className="border-b border-main-secondary-color hover:bg-main-secondary-color transition-colors"
+          >
+            <td className="py-1 px-2 text-main-color">{s.email}</td>
+            <td className="py-1 px-2 text-main-color">{s.ip}</td>
+            <td className="py-1 px-2 text-main-color">{s.hostname}</td>
+            <td className="py-1 px-2 text-main-color">{s.city}</td>
+            <td className="py-1 px-2 text-main-color">{s.region}</td>
+            <td className="py-1 px-2 text-main-color">{s.country}</td>
+            <td className="py-1 px-2 text-main-color">{s.loc}</td>
+            <td className="py-1 px-2 text-main-color">{s.org}</td>
+            <td className="py-1 px-2 text-main-color">{s.postal}</td>
+            <td className="py-1 px-2 text-main-color">{s.timezone}</td>
+            <td className="py-1 px-2 text-main-color">
+              {s.created_at ? new Date(s.created_at).toLocaleString() : ""}
+            </td>
+            <td className="py-1 px-2 text-main-color">
+              {s.updated_at ? new Date(s.updated_at).toLocaleString() : ""}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }

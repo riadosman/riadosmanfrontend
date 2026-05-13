@@ -7,6 +7,8 @@ import FAQ from "./components/FAQ";
 import Testemonials from "./components/Testemonials";
 import SubsNews from "./components/SubsNews";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <div>

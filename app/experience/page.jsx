@@ -4,29 +4,22 @@ import useCountUp from "../components/experience/useCountUp";
 import StatsSection from "../components/experience/StatsSection";
 import ExperienceTimeline from "../components/experience/ExperienceTimeline";
 import Link from "next/link";
+import { createSupabaseServerClient } from "../../src/lib/supabase/server";
 
 export default async function ExperiencePage() {
-  const tools = [
-    { name: "React", level: 90, icon: "⚛️" }, // مناسبة جداً
-    { name: "Next.js", level: 85, icon: "⏭️" }, // سهم "التالي"
-    { name: "Express.js", level: 90, icon: "🚂" }, // يعبر عن "السيرفر السريع"
-    { name: "Tailwind CSS", level: 95, icon: "🌬️" }, // "ريح" = Tailwind
-    { name: "Node.js", level: 90, icon: "🌳" }, // شجرة = node
-    { name: "MongoDB", level: 90, icon: "🍃" }, // شعار MongoDB الفعلي ورقي
-    { name: "GIT/GITHUB", level: 80, icon: "🔧" }, // أداة برمجة / أو استخدم 🐙 لجيت هب
-    { name: "Mongoose", level: 60, icon: "🐍" }, // مكتبة ODM للـMongoDB، رمز الأفعى مناسب
-    { name: "Docker", level: 50, icon: "🐳" }, // رسمياً رمز Docker
-    { name: "Figma", level: 40, icon: "🎨" }, // رمز التصميم مناسب
-    { name: "TypeScript", level: 30, icon: "📘" }, // كتاب أزرق = TypeScript
-    { name: "N8N", level: 30, icon: "🔗" }, // "ربط العمليات"
-    { name: "Socket.io", level: 20, icon: "📡" }, // البث والتواصل
-    { name: "Shadcn UI", level: 40, icon: "🧩" }, // مكتبة واجهات = قطع UI
-  ];
-
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`, {
-    cache: "no-store",
-  });
-  const projects = await res.json();
+  const supabase = await createSupabaseServerClient();
+  const [projectsRes, toolsRes] = await Promise.all([
+    supabase
+      .from("projects")
+      .select("id, title, description, image, livelink, githublink, technologies, top")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("programming_langs")
+      .select("id, name, proficiency, logo, description")
+      .order("proficiency", { ascending: false }),
+  ]);
+  const projects = projectsRes.data ?? [];
+  const tools = toolsRes.data ?? [];
 
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -76,9 +69,13 @@ export default async function ExperiencePage() {
             </span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {tools.map((tool, i) => (
-              <SkillBar key={i} skill={tool} index={i} />
-            ))}
+            {tools.length === 0 ? (
+              <p className="text-gray-400 col-span-2 text-center">No tech entries yet.</p>
+            ) : (
+              tools.map((tool, i) => (
+                <SkillBar key={tool.id ?? i} skill={tool} index={i} />
+              ))
+            )}
           </div>
         </div>
 
@@ -96,7 +93,7 @@ export default async function ExperiencePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {projects.map((project, i) => (
               <div
-                key={i}
+                key={project.id}
                 className="transform transition-all duration-300 hover:scale-105"
                 style={{ animationDelay: `${i * 100}ms` }}
               >

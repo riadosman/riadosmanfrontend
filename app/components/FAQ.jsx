@@ -1,9 +1,17 @@
 import React from "react";
-import { faqData } from "../../data/faq";
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
+import { createSupabaseServerClient } from "../../src/lib/supabase/server";
 
-function FAQ() {
+export default async function FAQ() {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("faqs")
+    .select("id, question, answer")
+    .order("created_at", { ascending: true });
+  if (error) console.error("[FAQ] query error:", error);
+  const faqs = data ?? [];
+
   return (
     <div className="relative w-full">
       <div className="absolute w-[500px] blur-[200px] bg-main-color -z-20"></div>
@@ -21,23 +29,25 @@ function FAQ() {
             />
           </div>
           <div className="space-y-6 mt-10 text-xl flex-1">
-            {faqData.map((item, idx) => (
-              <details
-                key={idx}
-                className="bg-white/10 p-4 rounded-lg shadow-md group"
-              >
-                <summary className="flex items-center justify-between cursor-pointer font-semibold text-2xl list-none marker:hidden">
-                  {item.question}
-                  <ChevronDown className="transition-transform duration-300 group-open:rotate-180" />
-                </summary>
-                <p className="mt-4 text-main-color">{item.answer}</p>
-              </details>
-            ))}
+            {faqs.length === 0 ? (
+              <p className="text-gray-300">No FAQs yet.</p>
+            ) : (
+              faqs.map((item) => (
+                <details
+                  key={item.id}
+                  className="bg-white/10 p-4 rounded-lg shadow-md group"
+                >
+                  <summary className="flex items-center justify-between cursor-pointer font-semibold text-2xl list-none marker:hidden">
+                    {item.question}
+                    <ChevronDown className="transition-transform duration-300 group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-4 text-main-color">{item.answer}</p>
+                </details>
+              ))
+            )}
           </div>
         </div>
       </div>
     </div>
   );
 }
-
-export default FAQ;

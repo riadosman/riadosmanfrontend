@@ -3,7 +3,9 @@ import React, { useState, useEffect } from "react";
 import useCountUp from "./useCountUp";
 export default function SkillBar({ skill, index }) {
   const [isVisible, setIsVisible] = useState(false);
-  const [progress, startProgress] = useCountUp(skill.level);
+  const level = skill.level ?? skill.proficiency ?? 0;
+  const icon = skill.icon ?? skill.logo ?? null;
+  const [progress, startProgress] = useCountUp(level);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -18,7 +20,7 @@ export default function SkillBar({ skill, index }) {
     <div className="group">
       <div className="flex justify-between items-center mb-2">
         <div className="flex items-center space-x-2">
-          {skill.icon && <span className="text-lg">{skill.icon}</span>}
+          {icon && <span className="text-lg">{icon}</span>}
           <span className="font-semibold text-white group-hover:text-[#e8c899] transition-colors duration-300">
             {skill.name}
           </span>
@@ -29,7 +31,7 @@ export default function SkillBar({ skill, index }) {
         <div
           className="bg-gradient-to-r from-[#8e1616] to-[#e8c899] h-3 rounded-full transition-all duration-1000 ease-out relative"
           style={{
-            width: isVisible ? `${skill.level}%` : "0%",
+            width: isVisible ? `${level}%` : "0%",
             boxShadow: isVisible ? "0 0 10px rgba(142, 22, 22, 0.5)" : "none",
           }}
         >

@@ -28,16 +28,13 @@ function SubsNews() {
       const info = await getinfo.json();
       console.log("User info:", info);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/subscribers`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, ...info }),
-        }
-      );
+      const response = await fetch("/api/subscribers", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, ...info }),
+      });
 
       if (response.ok) {
         setMessage(

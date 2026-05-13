@@ -1,44 +1,26 @@
-export default function ExperienceTimeline() {
-  const experiences = [
-    {
-      title: "Internship Full Stack Developer",
-      company: "180 Degree AI solutions for Business growth",
-      period: "2025/04 - Present",
-      description:
-        "Leading development of scalable web applications using React, Next.js, and Node.js. Mentoring junior developers and architecting cloud solutions.",
-      technologies: [
-        "React",
-        "Next.js",
-        "TypeScript",
-        "Node.js",
-        "N8N",
-        "Nest.js",
-        "Docker",
-      ],
-    },
-    {
-      title: "Full Stack Developer",
-      company: "Morlines Media",
-      period: "2023/06 - 2023/09",
-      description:
-        "Developed and maintained multiple client projects, implemented responsive designs, and optimized application performance.",
-      technologies: ["React", "Node.js", "Vue.js", "Tailwind CSS"],
-    },
-    {
-      title: "Software Engineer Bachelor's Degree",
-      company: "Istanbul Gedik University",
-      period: "2024 - 2028",
-      description:
-        "Currently pursuing a Bachelor's in Software Engineering, focusing not just on writing code, but on thinking like an engineer—solving problems, designing scalable systems, and understanding the 'why' behind the 'how'. Continuously learning new technologies and bridging the gap between theory and real-world application.",
-      technologies: ["React", "JavaScript", "CSS3", "Figma"],
-    },
-  ];
+import { createSupabaseServerClient } from "../../../src/lib/supabase/server";
+
+export default async function ExperienceTimeline() {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("experiences")
+    .select("id, title, company, period, description, technologies, display_order")
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) console.error("[ExperienceTimeline] query error:", error);
+  const experiences = data ?? [];
+
+  if (experiences.length === 0) {
+    return (
+      <p className="text-center text-gray-400">No experience entries yet.</p>
+    );
+  }
 
   return (
     <div className="relative">
       <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gradient-to-b from-[#8e1616] to-[#e8c899]"></div>
-      {experiences.map((exp, index) => (
-        <div key={index} className="relative pl-12 pb-12 last:pb-0">
+      {experiences.map((exp) => (
+        <div key={exp.id} className="relative pl-12 pb-12 last:pb-0">
           <div className="absolute left-2 w-4 h-4 bg-[#8e1616] rounded-full border-4 border-gray-900 shadow-lg"></div>
           <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all duration-300">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3">
@@ -52,7 +34,7 @@ export default function ExperienceTimeline() {
               {exp.description}
             </p>
             <div className="flex flex-wrap gap-2">
-              {exp.technologies.map((tech, techIndex) => (
+              {(exp.technologies ?? []).map((tech, techIndex) => (
                 <span
                   key={techIndex}
                   className="px-3 py-1 bg-[#8e1616]/20 border border-[#8e1616]/30 text-[#e8c899] text-xs rounded-full"

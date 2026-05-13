@@ -8,10 +8,17 @@ import {
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import Link from "next/link";
+import { createSupabaseServerClient } from "../../src/lib/supabase/server";
 
 export default async function About() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/languages`);
-  const data = await res.json();
+  const supabase = await createSupabaseServerClient();
+  const { data: languages, error } = await supabase
+    .from("languages")
+    .select("id, name, proficiency")
+    .order("created_at", { ascending: true });
+  if (error) console.error("[About] languages query error:", error);
+  console.log("[About] languages rows:", languages?.length ?? 0);
+  const data = languages ?? [];
 
   return (
     <div className="relative w-full">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
 import BlogCard from "../components/BlogCard";
+import { createSupabaseServerClient } from "../../src/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 // Loading skeleton component
@@ -49,23 +50,14 @@ export default async function Blogs() {
   let error = null;
 
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/blogs`, {
-      cache: "no-store", // or 'force-cache' for static generation
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!res.ok) {
-      throw new Error(`Failed to fetch blogs: ${res.status} ${res.statusText}`);
-    }
-
-    data = await res.json();
-
-    // Validate data structure
-    if (!Array.isArray(data)) {
-      throw new Error("Invalid data format received from API");
-    }
+    const supabase = await createSupabaseServerClient();
+    const { data: rows, error: dbError } = await supabase
+      .from("blogs")
+      .select("id, title, description, image, tags, author, views, likes, created_at")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false });
+    if (dbError) throw new Error(dbError.message);
+    data = rows ?? [];
   } catch (err) {
     console.error("Error fetching blogs:", err);
     error = err.message;
@@ -136,7 +128,7 @@ export default async function Blogs() {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
             {data.map((blog) => (
-              <BlogCard key={blog._id} blog={blog} />
+              <BlogCard key={blog.id} blog={blog} />
             ))}
           </div>
         </Suspense>

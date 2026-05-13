@@ -1,44 +1,39 @@
 "use client";
 
-import React, { useState,useEffect } from "react";
-import isAuth from "../components/isAuth";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-
+import { createSupabaseBrowserClient } from "../../src/lib/supabase/browser";
 
 function Dashboard() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const handleLogin = async () => {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      }
-    );
+  const supabase = createSupabaseBrowserClient();
 
-    const data = await res.json();
-    if (data.error) {
-      setError(data.error);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) router.push("/dashboard/projects");
+    });
+  }, [router, supabase]);
+
+  const handleLogin = async () => {
+    setError("");
+    setLoading(true);
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    setLoading(false);
+    if (signInError) {
+      setError(signInError.message);
       return;
     }
-
-    localStorage.setItem("token", data.token);
-    if (data.token) {
-      alert("Login successful!");
-    }
+    router.push("/dashboard/projects");
+    router.refresh();
   };
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      router.push("/dashboard/projects");
-    }
-  }, []);
+
   return (
     <div className="my-20 flex items-center justify-center">
       <div
@@ -73,6 +68,7 @@ function Dashboard() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleLogin()}
             className="w-full p-3 rounded-xl focus:outline-none"
             style={{
               backgroundColor: "var(--color-secondary-primary-color)",
@@ -83,13 +79,14 @@ function Dashboard() {
           {error && <p className="text-red-500 text-sm">{error}</p>}
           <button
             onClick={handleLogin}
-            className="cursor-pointer w-full p-3 rounded-xl font-semibold transition"
+            disabled={loading}
+            className="cursor-pointer w-full p-3 rounded-xl font-semibold transition disabled:opacity-50"
             style={{
               backgroundColor: "var(--color-main-color)",
               color: "var(--color-main-primary-color)",
             }}
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
         </div>
       </div>

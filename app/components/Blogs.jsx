@@ -2,17 +2,19 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import BlogCard from "./BlogCard";
+import { createSupabaseServerClient } from "../../src/lib/supabase/server";
 
 async function Blogs() {
-  let blogs = [];
-  await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/blogs`)
-    .then((res) => res.json())
-    .then((data) => {
-      blogs = data || [];
-    })
-    .catch((err) => {
-      console.error("Error fetching blogs:", err);
-    });
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("blogs")
+    .select("id, title, description, image, tags, author, created_at")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false })
+    .limit(3);
+  if (error) console.error("[Blogs] query error:", error);
+  console.log("[Blogs] rows:", data?.length ?? 0);
+  const blogs = data ?? [];
 
   return (
     <>
@@ -34,8 +36,8 @@ async function Blogs() {
           {/* Blog Grid */}
           {blogs.length > 0 ? (
             <div className="grid md:grid-cols-3 gap-8 text-center">
-              {blogs.map((blog, index) => (
-                <BlogCard key={index} blog={blog} />
+              {blogs.map((blog) => (
+                <BlogCard key={blog.id} blog={blog} />
               ))}
             </div>
           ) : (

@@ -116,7 +116,7 @@ export default function BlogCard({ blog }) {
               </div>
 
               <Link
-                href={`/blogs/${blog._id}`}
+                href={`/blogs/${blog.id}`}
                 className="inline-flex items-center bg-[#8e1616] hover:bg-[#e8c899] text-white hover:text-black text-sm font-semibold px-4 py-2 rounded-xl transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#8e1616] focus:ring-opacity-50"
                 aria-label={`Read more about ${blog.title}`}
               >
